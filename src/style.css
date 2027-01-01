@@ -85,3 +85,16 @@ dialog form{gap:10px}.expense{gap:8px}.expense .avatar{width:34px;height:34px}.e
 input,select{font-size:16px}.card table{font-size:13px}
 }
 @media(min-width:761px) and (max-width:940px){.summary .hero{grid-column:auto;background-size:100% auto}}
+.debit{color:#bf3145}.dark .debit{color:#ff8896}.dark .flows .debit{color:#b9283e}.dark .flows .credit{color:#087858}
+.selector{font-size:14px;font-weight:600}
+.choice,.sorting{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:11px;background:var(--paper);font-weight:400;text-align:left}
+.choice i{font-size:12px;color:var(--soft)}.selector .choice{width:100%;margin-top:5px;font-size:16px}
+.sorting{padding:0 0 0 10px;color:var(--brand)}.sorting select{border:none;min-width:0}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.filters>*{min-width:0;overflow-wrap:anywhere}
+.method{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.method button{padding:10px}.method button i{font-size:15px}
+#picker{position:fixed;inset:0;margin:auto;height:fit-content;max-height:85dvh;border-radius:20px}
+#picker[open]{display:flex;flex-direction:column;gap:16px}#picker::backdrop{background:#17132b85}
+#picker input{flex:none}#picker .results{overflow:auto;overscroll-behavior:contain}
+.results button{padding:12px;width:100%;justify-content:space-between;text-align:left;overflow-wrap:anywhere}
+.results button:hover{background:var(--wash)}
+@media(max-width:760px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .choice,.filters select{font-size:14px;padding:10px 6px}.sorting{padding-left:4px}.sorting i{display:none}}

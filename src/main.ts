@@ -32,12 +32,53 @@ class App{
  credits=computed(()=>sum(this.rows().filter(x=>x.kind==='Credit')));
  debits=computed(()=>this.rows().filter(x=>x.kind!=='Credit'));
  payment=signal('');
- methods=['Cash','Credit Card 1','Credit Card 2','Credit Card 3','UPI','Bank transfer','Unspecified'];
- byMode=computed(()=>this.methods.map(name=>{
+ modeRecords=computed(()=>Object.values(this.data()).filter(x=>x.id.startsWith('method:')&&x.payment).sort((a,b)=>a.id.localeCompare(b.id)));
+ methods=computed(()=>[...new Set([...this.modeRecords().map(x=>x.payment!),'Unspecified'])]);
+ allMethods=computed(()=>[...new Set([...this.methods(),...this.entries().map(x=>x.payment||'Unspecified')])]);
+ sort=signal('Newest first');
+ sorts=['Newest first','Oldest first','Highest amount','Lowest amount','Category','Payment mode','Person','Description'];
+ picker=signal('');query=signal('');pickingFilter=false;current='';
+ choices=signal<string[]>([]);
+ matches=computed(()=>this.choices().filter(x=>x.toLowerCase().includes(this.query().trim().toLowerCase())));
+ choose(field:string,filter=false){
+  this.pickingFilter=filter;
+  const payment=field==='Payment mode';
+  this.current=filter?(payment?this.payment():this.cat()):(payment?this.form.getRawValue().payment:this.form.getRawValue().category);
+  const list=payment?(filter?this.allMethods():this.methods()):this.categories();
+  this.choices.set([...new Set([...list,...(this.current?[this.current]:[])])]);
+  this.query.set('');this.picker.set(field);
+  const dialog=document.querySelector<HTMLDialogElement>('#picker')!;
+  dialog.showModal();dialog.querySelector('input')?.focus()
+ }
+ pick(value:string){
+  const payment=this.picker()==='Payment mode';
+  if(this.pickingFilter)(payment?this.payment:this.cat).set(value);
+  else (payment?this.form.controls.payment:this.form.controls.category).setValue(value);
+  document.querySelector<HTMLDialogElement>('#picker')!.close()
+ }
+ editMethod(x:Entry){this.open('Rename payment mode');this.edit=x.id;this.name=x.payment!}
+ archive(x:Entry){
+  if(confirm('Remove this mode from new entries? Past entries keep their original label.'))
+   this.run(async()=>{await this.write(x.id);this.payment.set('')})
+ }
+ byMode=computed(()=>this.allMethods().map(name=>{
   const rows=this.rows().filter(x=>(x.payment||'Unspecified')===name);
   return {name,debit:sum(rows.filter(x=>x.kind!=='Credit')),credit:sum(rows.filter(x=>x.kind==='Credit'))}
  }));
- filtered=computed(()=>this.rows().filter(x=>(!this.payment()||(x.payment||'Unspecified')===this.payment())&&(!this.kind()||(x.kind||'Debit')===this.kind())&&(!this.who()||x.payer===this.who())&&(!this.cat()||x.category===this.cat())&&x.description.toLowerCase().includes(this.search().toLowerCase())));
+ matching=computed(()=>this.rows().filter(x=>(!this.payment()||(x.payment||'Unspecified')===this.payment())&&(!this.kind()||(x.kind||'Debit')===this.kind())&&(!this.who()||x.payer===this.who())&&(!this.cat()||x.category===this.cat())&&x.description.toLowerCase().includes(this.search().toLowerCase())));
+ filtered=computed(()=>{
+  const order=this.sort(),list=[...this.matching()];
+  switch(order){
+   case 'Newest first':return list;
+   case 'Oldest first':return list.reverse();
+   case 'Highest amount':return list.sort((a,b)=>b.amount-a.amount);
+   case 'Lowest amount':return list.sort((a,b)=>a.amount-b.amount);
+   default:{
+    const field=order==='Category'?'category':order==='Payment mode'?'payment':order==='Person'?'payer':'description';
+    return list.sort((a,b)=>(a[field]||'Unspecified').localeCompare(b[field]||'Unspecified','en',{numeric:true,sensitivity:'base'}))
+   }
+  }
+ });
  total=computed(()=>sum(this.debits())); budget=computed(()=>this.data()['budget:'+this.month()]?.amount||0);
  groups=computed(()=>this.categories().map(name=>({name,value:sum(this.debits().filter(x=>x.category===name))})).filter(x=>x.value).sort((a,b)=>b.value-a.value));
  colors=['#7056d9','#f39a72','#49b499','#edba48','#719adf','#d27ba5','#8e939f'];
@@ -129,16 +170,24 @@ class App{
 
  theme(){this.dark.update(v=>!v);localStorage.setItem('theme',this.dark()?'dark':'light')}
  profile(p:string){this.user.set(p);localStorage.setItem('payer',p)}
- form=new FormBuilder().nonNullable.group({payment:['Cash'],kind:['Debit'],amount:[null as number|null,[Validators.required,Validators.min(.01)]],description:['',Validators.pattern(/\S/)],category:['Groceries'],payer:['Raj'],date:['',Validators.required]});
+ form=new FormBuilder().nonNullable.group({payment:['Unspecified'],kind:['Debit'],amount:[null as number|null,[Validators.required,Validators.min(.01)]],description:['',Validators.pattern(/\S/)],category:['Groceries'],payer:['Raj'],date:['',Validators.required]});
  edit=''; mode=signal(''); amount=0; name='';
  open(mode='Add entry',x?:Entry){
   this.error.set('');this.edit=x?.id||'';this.amount=this.budget()/100;this.name='';
-  this.form.reset({payment:x?(x.payment||'Unspecified'):'Cash',kind:x?.kind||'Debit',amount:x?x.amount/100:undefined,description:x?.description||'',category:x?.category||'Groceries',payer:x?.payer||this.user(),date:x?.date||(day().startsWith(this.month())?day():this.month()+'-01')});
+  this.form.reset({payment:x?(x.payment||'Unspecified'):'Unspecified',kind:x?.kind||'Debit',amount:x?x.amount/100:undefined,description:x?.description||'',category:x?.category||'Groceries',payer:x?.payer||this.user(),date:x?.date||(day().startsWith(this.month())?day():this.month()+'-01')});
   
   this.mode.set(mode);setTimeout(()=>document.querySelector<HTMLInputElement>('dialog input')?.focus())
  }
  save(more=false){this.run(async()=>{
   if(this.mode()==='Monthly budget')await this.write('budget:'+this.month(),{amount:Math.round(this.amount*100)});
+  else if(this.mode().endsWith('payment mode')){
+   const payment=this.name.trim().replace(/\s+/g,' ');
+   if(!payment)throw Error('Enter a payment mode name.');
+   if(this.methods().some(x=>x.toLowerCase()===payment.toLowerCase()&&x!==this.data()[this.edit]?.payment))
+    throw Error('This payment mode already exists.');
+   await this.write(this.edit||'method:'+Date.now()+'-'+crypto.randomUUID(),{payment});
+   this.payment.set('')
+  }
   else if(this.mode()==='New category'){
    if(!this.name.trim())throw Error('Enter a category name.');
    await this.write('cat:'+this.name.trim().toLowerCase(),{category:this.name.trim()})
