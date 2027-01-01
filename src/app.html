@@ -20,7 +20,7 @@
 @if(tab===0||tab===2){
 <section class="summary">
 <article class="card hero">
-<h2>Monthly net</h2><strong>{{money(credits()-total())}}</strong>
+<h2>Monthly net</h2><strong>@let monthNet = credits()-total(); <span [class.debit]="monthNet < 0" [class.credit]="monthNet > 0"><span class="sr-only">{{monthNet < 0 ? 'Debit ' : monthNet > 0 ? 'Credit ' : ''}}</span>{{money(monthNet)}}</span></strong>
 <div class="flows">
 <div><small><i class="pi pi-arrow-up-right"></i> Debits</small><b class="debit">{{money(total())}}</b></div>
 <div><small><i class="pi pi-arrow-down-left"></i> Credits</small><b class="credit">{{money(credits())}}</b></div>
@@ -37,11 +37,11 @@
 @if(tab===2){
 <article class="card"><h2>Payment modes</h2><table class="w-full text-right"><thead><tr><th class="text-left">Mode</th><th>Debits</th><th>Credits</th></tr></thead>
 <tbody>@for(m of byMode();track m.name){<tr><td class="text-left py-2">{{m.name}}</td><td class="debit">{{money(m.debit)}}</td><td class="credit">{{money(m.credit)}}</td></tr>}</tbody></table></article>
-<article class="card flex items-center gap-4 flex-wrap"><h2>{{month().slice(0,4)}} net · {{money(year())}}</h2><button class="outline ml-auto" (click)="exportFile(true)">Export CSV</button><button class="primary" (click)="exportFile(false)">Export Excel</button></article>}
+<article class="card flex items-center gap-4 flex-wrap"><h2>{{month().slice(0,4)}} net · @let yearNet = year(); <span [class.debit]="yearNet < 0" [class.credit]="yearNet > 0"><span class="sr-only">{{yearNet < 0 ? 'Debit ' : yearNet > 0 ? 'Credit ' : ''}}</span>{{money(yearNet)}}</span></h2><button class="outline ml-auto" (click)="exportFile(true)">Export CSV</button><button class="primary" (click)="exportFile(false)">Export Excel</button></article>}
 @if(tab!==3){
 <section [class.bottom]="tab!==1">
 @if(tab!==2){
-<article class="card"><div class="flex flex-wrap gap-2 items-center justify-between"><h2>{{tab===0?'Recent entries':'Net · '+money(net(filtered()))}}</h2>
+<article class="card"><div class="flex flex-wrap gap-2 items-center justify-between"><h2>@if(tab===0){Recent entries}@else{Net · @let filteredNet = net(filtered()); <span [class.debit]="filteredNet < 0" [class.credit]="filteredNet > 0"><span class="sr-only">{{filteredNet < 0 ? 'Debit ' : filteredNet > 0 ? 'Credit ' : ''}}</span>{{money(filteredNet)}}</span>}</h2>
 @if(!tab){<button class="link" (click)="tab=1">View all <i class="pi pi-arrow-right"></i></button>}@else{
 <div class="layouts" role="group" aria-label="Transaction layout">
 <button [attr.aria-pressed]="grouped()" (click)="setGrouped(true)"><i class="pi pi-calendar"></i>Day-wise</button>
@@ -54,7 +54,7 @@
 @if(day.date){
 <div class="day-head">
 <div><b>{{day.date | date:'EEE, d MMM'}}</b><span>{{day.items.length}} {{day.items.length===1?'entry':'entries'}}</span></div>
-<div class="totals"><span class="debit">Debit {{money(day.debit)}}</span><span class="credit">Credit {{money(day.credit)}}</span><b>Net {{money(day.credit-day.debit)}}</b></div>
+<div class="totals"><span class="debit">Debit {{money(day.debit)}}</span><span class="credit">Credit {{money(day.credit)}}</span><b>Net @let groupNet = day.credit-day.debit; <span [class.debit]="groupNet < 0" [class.credit]="groupNet > 0"><span class="sr-only">{{groupNet < 0 ? 'Debit ' : groupNet > 0 ? 'Credit ' : ''}}</span>{{money(groupNet)}}</span></b></div>
 </div>}
 @for(x of day.items;track x.id){
 <button class="expense" [class.incoming]="x.kind==='Credit'" (click)="open('Edit entry',x)"><b class="avatar"><i class="pi pi-{{['shopping-cart','shop','car','bolt','shopping-bag','home','heart'][categories().indexOf(x.category)]||'tag'}}"></i></b>
@@ -65,7 +65,7 @@
 <article class="card"><h2>Spending by category</h2><div class="ring" [style.background]="ring()"><div><small>Total</small><strong>{{money(total())}}</strong></div></div>
 @for(g of groups();track g.name){<div class="row"><b class="dot" [style.background]="colors[$index%7]"></b>{{g.name}}<strong class="ml-auto">{{money(g.value)}}</strong></div>}@empty{<p class="text-center">Categories appear as you spend.</p>}</article>}
 @if(tab===2){<article class="card"><h2>Daily net</h2>
-@for(x of rows();track x.id){@if(!$index||rows()[$index-1].date!==x.date){<div class="row">{{x.date|date:'d MMM'}}<strong class="ml-auto">{{daily(x.date)}}</strong></div>}}@empty{<p>No entries this month.</p>}</article>}
+@for(x of rows();track x.id){@if(!$index||rows()[$index-1].date!==x.date){<div class="row">{{x.date|date:'d MMM'}}<strong class="ml-auto">@let dateNet = daily(x.date); <span [class.debit]="dateNet < 0" [class.credit]="dateNet > 0"><span class="sr-only">{{dateNet < 0 ? 'Debit ' : dateNet > 0 ? 'Credit ' : ''}}</span>{{money(dateNet)}}</span></strong></div>}}@empty{<p>No entries this month.</p>}</article>}
 </section>
 }@else{
 <article class="card"><h2>Household</h2>
@@ -84,7 +84,7 @@
 @for(m of modeRecords();track m.id){<div class="method"><i class="pi pi-credit-card"></i><span>{{m.payment}}</span><button class="link ml-auto" (click)="editMethod(m)" [attr.aria-label]="'Rename '+m.payment"><i class="pi pi-pencil"></i></button><button class="danger" [attr.aria-label]="'Remove '+m.payment" (click)="archive(m)"><i class="pi pi-trash"></i></button></div>}
 <div class="method"><i class="pi pi-question-circle"></i>Unspecified<small class="ml-auto">Default</small></div></article>
 <article class="card"><h2>Categories</h2><p>{{categories().join(' · ')}}</p><button class="link" (click)="open('New category')">+ Add category</button></article>}
-<footer>{{cloud?'Shared household':'Local only · Saved in this browser'}} · Today’s net {{money(today())}}</footer>
+<footer>{{cloud?'Shared household':'Local only · Saved in this browser'}} · Today’s net @let todayNet = today(); <span [class.debit]="todayNet < 0" [class.credit]="todayNet > 0"><span class="sr-only">{{todayNet < 0 ? 'Debit ' : todayNet > 0 ? 'Credit ' : ''}}</span>{{money(todayNet)}}</span></footer>
 }
 </main>
 @if(mode()){

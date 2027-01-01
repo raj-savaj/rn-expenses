@@ -109,3 +109,4 @@ input,select{font-size:16px}.card table{font-size:13px}
 .layouts{width:100%}.layouts button{flex:1}
 .day-head{padding:12px;gap:6px}.day-head .totals{font-size:13px;gap:5px 12px}
 }
+.hero strong .debit{color:#ac1f37}.hero strong .credit{color:#066648}.hero strong span{background:transparent;padding:0;font-size:inherit}

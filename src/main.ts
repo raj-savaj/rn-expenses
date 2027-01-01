@@ -97,10 +97,10 @@ class App{
  }
  received(p:string){return sum(this.rows().filter(x=>x.kind==='Credit'&&x.payer===p))}
  paid(p:string){return sum(this.debits().filter(x=>x.payer===p))}
- daily(d:string){return this.money(this.net(this.rows().filter(x=>x.date===d)))} validAmount(){const n=this.form.getRawValue().amount||0;return n<=999999999&&Math.abs(n*100-Math.round(n*100))<.0001} today(){return this.net(this.entries().filter(x=>x.date===day()))}
+ daily(d:string){return this.net(this.rows().filter(x=>x.date===d))} validAmount(){const n=this.form.getRawValue().amount||0;return n<=999999999&&Math.abs(n*100-Math.round(n*100))<.0001} today(){return this.net(this.entries().filter(x=>x.date===day()))}
  year(){return this.net(this.entries().filter(x=>x.date.startsWith(this.month().slice(0,4))))}
  sum=sum; abs=Math.abs; min=Math.min;
- money(n:number){return (n<0?'−₹':'₹')+(Math.abs(n)/100).toLocaleString('en-IN',{maximumFractionDigits:2})}
+ money(n:number){return '₹'+(Math.abs(n)/100).toLocaleString('en-IN',{maximumFractionDigits:2})}
  shift(n:number){const d=new Date(this.month()+'-01T12:00');d.setMonth(d.getMonth()+n);this.month.set(day(d).slice(0,7))}
  copying=signal('');
  async copyLink(){
