@@ -53,7 +53,29 @@ class App{
  sum=sum; abs=Math.abs; min=Math.min;
  money(n:number){return (n<0?'−₹':'₹')+(Math.abs(n)/100).toLocaleString('en-IN',{maximumFractionDigits:2})}
  shift(n:number){const d=new Date(this.month()+'-01T12:00');d.setMonth(d.getMonth()+n);this.month.set(day(d).slice(0,7))}
+ copying=signal('');
+ async copyLink(){
+  if(!pairing)return;
+  try{
+   await navigator.clipboard.writeText('https://rn-expenses.rsavaj7.workers.dev/?ngsw-bypass=true#pair='+encodeURIComponent(pairing));
+   this.copying.set('Link copied');
+   setTimeout(()=>this.copying.set(''),3500)
+  }catch{this.error.set('Allow clipboard access to copy the private link.')}
+ }
+ handleInvite(){
+  const hash=new URLSearchParams(location.hash.slice(1));
+  if(!hash.has('pair'))return;
+  const code=hash.get('pair')||'';
+  history.replaceState(null,'',location.pathname);
+  if(code===pairing)return;
+  if(pairing&&!confirm('Switch this browser to another shared ledger?'))return;
+  this.tab=3;
+  this.pair(code);
+ }
  constructor(){
+  this.handleInvite();
+  if(location.search==='?ngsw-bypass=true')history.replaceState(null,'',location.pathname);
+  window.addEventListener('hashchange',()=>this.handleInvite());
   window.addEventListener('storage',e=>{if(!pairing&&e.key==='rjnr1')this.data.set(JSON.parse(e.newValue||'{}'))});
   window.addEventListener('storage',e=>{if(e.key==='rn-pair')location.reload()});
   if(pairing){
@@ -72,13 +94,13 @@ class App{
   if(!/^[a-f0-9-]{36}$/.test(code))throw Error('Paste the full pairing code from Supabase.');
   const {error}=await db.rpc('rn_sync',{pairing:code});
   if(error)throw Error('Check the code, connection and pair-phones.sql setup.');
-  localStorage.setItem('rn-pair',code);location.reload()
+  localStorage.setItem('rn-pair',code);location.replace(location.pathname+'?ngsw-bypass=true')
  })}
  disconnect(){localStorage.removeItem('rn-pair');location.reload()}
  revision=0;
  refreshing=false;
  async refresh(){
-  if(!pairing||this.refreshing||this.busy())return;
+  if(!pairing||this.refreshing)return;
   this.refreshing=true;
   const rev=this.revision,book:Book={};
   try{
