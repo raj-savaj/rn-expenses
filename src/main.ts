@@ -44,6 +44,11 @@ class App{
  recentSection=computed(()=>groupByDay(this.rows().slice(0,6),false,false));
  sections=computed(()=>groupByDay(this.filtered(),this.grouped(),this.sort()==='Oldest first'));
  sort=signal('Newest first');
+ filterCount=computed(()=>[this.payment(),this.kind(),this.who(),this.cat()].filter(Boolean).length);
+ resetFilters(){
+  this.payment.set('');this.kind.set('');this.who.set('');this.cat.set('');
+  this.sort.set('Newest first');
+ }
  sorts=['Newest first','Oldest first','Highest amount','Lowest amount','Category','Payment mode','Person','Description'];
  picker=signal('');query=signal('');pickingFilter=false;current='';
  choices=signal<string[]>([]);
