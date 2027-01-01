@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "ledger": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist/ledger",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "primeicons/primeicons.css",
+              "src/style.css"
+            ],
+            "serviceWorker": "ngsw-config.json",
+            "outputHashing": "all"
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "serviceWorker": false
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "ledger:build:development"
+          }
+        }
+      }
+    }
+  }
+}

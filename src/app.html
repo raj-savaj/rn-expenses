@@ -1,0 +1,76 @@
+<div class="shell" [class.dark]="dark()">
+<header><div class="wrap flex items-center justify-between">
+<strong class="flex items-center gap-2"><img width="37" src="icon.png" alt="">RN</strong>
+@if(ready()){
+<nav>@for(t of tabs;track t){<button [class.active]="tab===$index" (click)="tab=$index"><i class="pi pi-{{icons[$index]}}"></i>{{t}}</button>}</nav>
+<button (click)="tab=3"><b class="avatar">{{user()[0]}}</b>{{user()}} <i class="pi pi-angle-down"></i></button>}
+</div></header>
+<main class="wrap">
+@if(error()&&!mode()){<p role="alert">{{error()}}</p>}
+@if(!ready()){
+<form class="card login" (submit)="$event.preventDefault();login(email.value,password.value)"><h1>Sign in</h1><label>Email<input #email type="email" required></label><label>Password<input #password type="password" required></label><button class="primary" [disabled]="busy()">Sign in</button></form>
+}@else{
+<div class="toolbar flex items-center justify-between flex-wrap gap-3"><h1>{{tabs[tab]}}</h1>
+@if(tab!==3){<div class="flex items-center gap-3"><div class="date flex items-center"><button aria-label="Previous month" (click)="shift(-1)"><i class="pi pi-angle-left"></i></button>
+<label>{{month()+'-01'|date:'MMM yyyy'}}<input aria-label="Month" type="month" [value]="month()" (change)="picker.value && month.set(picker.value)" #picker></label>
+<button aria-label="Next month" (click)="shift(1)"><i class="pi pi-angle-right"></i></button></div>
+<button class="primary" (click)="open()"><i class="pi pi-plus"></i>Add entry</button></div>}
+</div>
+@if(tab===0||tab===2){
+<section class="top">
+<article class="card hero"><h2>Total debits</h2><strong>{{money(total())}}</strong><span>{{rows().length}} {{rows().length===1?'entry':'entries'}}</span></article>
+<article class="card"><h2>Paid by</h2>
+@for(p of people;track p){<div class="row"><b class="avatar" [class.peach]="$index">{{p==='Raj'?'RJ':'NR'}}</b>{{p}}<strong class="ml-auto">{{money(paid(p))}}</strong></div>}</article>
+<article class="card"><div class="flex justify-between items-center"><h2>Monthly budget</h2><button class="link" (click)="open('Monthly budget')">{{budget()?'Edit':'Set budget'}}</button></div>
+<h3>{{budget()?money(budget()):'No budget set'}}</h3>
+<p-progressbar [value]="budget()?min(100,total()*100/budget()):0" [showValue]="false"/>
+<small>{{budget()?money(abs(budget()-total()))+(budget()>=total()?' remaining':' over budget'):'Set a limit to track spending'}}</small></article>
+</section>
+<article class="card flex flex-wrap items-center justify-between gap-3"><h2 class="credit">Credits · {{money(credits())}}</h2><div class="flex flex-wrap gap-3">@for(p of people;track p){<span>{{p}} {{money(received(p))}}</span>}</div><h2>Monthly net · {{money(credits()-total())}}</h2></article>}
+@if(tab===2){
+<article class="card flex items-center gap-4 flex-wrap"><h2>{{month().slice(0,4)}} net · {{money(year())}}</h2><button class="outline ml-auto" (click)="exportFile(true)">Export CSV</button><button class="primary" (click)="exportFile(false)">Export Excel</button></article>}
+@if(tab!==3){
+<section [class.bottom]="tab!==1">
+@if(tab!==2){
+<article class="card"><div class="flex items-center justify-between"><h2>{{tab===0?'Recent entries':'Net · '+money(net(filtered()))}}</h2>
+@if(!tab){<button class="link" (click)="tab=1">View all <i class="pi pi-arrow-right"></i></button>}</div>
+@if(tab===1){<div class="filters"><input placeholder="Search entries" aria-label="Search entries" [(ngModel)]="search"><select aria-label="Type" [(ngModel)]="kind"><option value="">All types</option><option>Debit</option><option>Credit</option></select><select aria-label="Person" [(ngModel)]="who"><option value="">Everyone</option>@for(p of people;track p){<option>{{p}}</option>}</select><select aria-label="Category" [(ngModel)]="cat"><option value="">All categories</option>@for(c of categories();track c){<option [value]="c">{{c}}</option>}</select></div>}
+@for(x of tab?filtered():rows().slice(0,6);track x.id){
+<button class="expense" (click)="open('Edit entry',x)"><b class="avatar"><i class="pi pi-{{['shopping-cart','shop','car','bolt','shopping-bag','home','heart'][categories().indexOf(x.category)]||'tag'}}"></i></b>
+<div>{{x.description}}<small>{{x.date|date:'d MMM'}} · {{x.category}} · {{x.payer}} · {{x.kind||'Debit'}}</small></div><strong class="ml-auto" [class.credit]="x.kind==='Credit'">{{x.kind==='Credit'?'+':'−'}}{{money(x.amount)}}</strong><i class="pi pi-angle-right"></i></button>
+}@empty{<div class="empty"><i class="pi pi-receipt"></i><h2>{{rows().length?'No matches':'No entries yet'}}</h2>@if(!rows().length){<p>Add your first entry for {{month()+'-01'|date:'MMMM'}}.</p><button class="link" (click)="open()">+ Add entry</button>}</div>}
+</article>}
+@if(tab!==1){
+<article class="card"><h2>Spending by category</h2><div class="ring" [style.background]="ring()"><div><small>Total</small><strong>{{money(total())}}</strong></div></div>
+@for(g of groups();track g.name){<div class="row"><b class="dot" [style.background]="colors[$index%7]"></b>{{g.name}}<strong class="ml-auto">{{money(g.value)}}</strong></div>}@empty{<p class="text-center">Categories appear as you spend.</p>}</article>}
+@if(tab===2){<article class="card"><h2>Daily net</h2>
+@for(x of rows();track x.id){@if(!$index||rows()[$index-1].date!==x.date){<div class="row">{{x.date|date:'d MMM'}}<strong class="ml-auto">{{daily(x.date)}}</strong></div>}}@empty{<p>No entries this month.</p>}</article>}
+</section>
+}@else{
+<article class="card"><h2>Household</h2>
+@if(!cloud){<p>Local mode stores entries only in this browser. Choose the default person.</p>@for(p of people;track p){<button class="outline" [class.active]="user()===p" (click)="profile(p)">{{p}}</button>}}
+@else{<button class="outline" (click)="logout()">Sign out {{user()}}</button>}
+<button class="outline" (click)="theme()">Use {{dark()?'light':'dark'}} theme</button></article>
+<article class="card"><h2>Categories</h2><p>{{categories().join(' · ')}}</p><button class="link" (click)="open('New category')">+ Add category</button></article>}
+<footer>{{cloud?'Shared household':'Local only · Saved in this browser'}} · Today’s net {{money(today())}}</footer>
+}
+</main>
+@if(mode()){
+<div class="overlay"><dialog open aria-modal="true" (keydown.escape)="mode.set('')">
+<div class="flex justify-between"><h2>{{mode()}}</h2><button aria-label="Close" (click)="mode.set('')"><i class="pi pi-times"></i></button></div>
+@if(error()){<p role="alert">{{error()}}</p>}
+@if(mode()==='Monthly budget'||mode()==='New category'){
+<form (submit)="$event.preventDefault();save()">@if(mode()==='Monthly budget'){<label>Limit in ₹ · {{month()}}<input type="number" name="limit" min="0" step=".01" required [(ngModel)]="amount"></label>}@else{<label>Name<input name="name" maxlength="40" required [(ngModel)]="name"></label>}<button class="primary" [disabled]="busy()">Save</button></form>
+}@else{
+<form [formGroup]="form" (ngSubmit)="save()" ngNativeValidate>
+<div class="flex gap-2">@for(k of kinds;track k){<button type="button" class="outline flex-1" [class.active]="form.value.kind===k" [attr.aria-pressed]="form.value.kind===k" (click)="changeKind(k)">{{k}}</button>}</div>
+<label>Amount (₹)<input type="number" min=".01" step=".01" max="999999999" placeholder="0.00" inputmode="decimal" formControlName="amount" required></label>
+<label>Description<input placeholder="What was this for?" maxlength="140" formControlName="description" required></label>
+<label>Category<select formControlName="category">@for(c of categories();track c){<option [value]="c">{{c}}</option>}</select></label>
+<label>Date<input type="date" formControlName="date" required></label>
+<label>{{form.value.kind==='Credit'?'Received by':'Paid by'}}</label><div class="flex gap-2">@for(p of people;track p){<button class="outline flex-1" type="button" [class.active]="form.value.payer===p" (click)="form.controls.payer.setValue(p)">{{p}}</button>}</div>
+<button class="primary w-full" [disabled]="busy()">Save entry</button>
+@if(edit){<button type="button" class="danger" (click)="remove()">Delete entry</button>}@else{<button type="button" class="link w-full" (click)="save(true)" [disabled]="busy()||form.invalid||!validAmount()">Save & add another</button>}
+</form>}
+</dialog></div>}
+</div>

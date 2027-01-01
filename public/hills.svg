@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200">
+<circle cx="355" cy="84" r="51" fill="#ffdb92"/>
+<path fill="#c2b6f6" d="M70 200Q210 50 315 120T480 80V200"/>
+<path fill="#9784e8" d="M150 200Q280 115 340 129T480 85V200"/>
+<path fill="#7661ce" d="M0 200Q155 127 315 160T480 122V200"/>
+<path fill="#503fa6" d="M170 200Q340 133 480 150V200"/>
+<path fill="#ffedcf" d="M300 150V111L327 86L354 111V151Z"/>
+<path fill="#e8ad9c" d="M354 111H405V151H354"/>
+<path fill="#483477" d="M326 85H383L412 113H352Z M316 150V128Q323 119 330 128V150 M364 120H375V132H364 M385 120H396V132H385 M369 93V74H378V95"/>
+<path stroke="#483477" stroke-width="5" fill="none" d="M294 114L327 85"/>
+<circle cx="327" cy="108" r="6" fill="#e79067"/>
+<g fill="#332c72"><ellipse cx="277" cy="124" rx="12" ry="39"/><ellipse cx="251" cy="139" rx="9" ry="28"/><ellipse cx="431" cy="113" rx="13" ry="48"/><path d="M215 200Q390 115 480 149V200"/></g>
+<path fill="#b2a0ff" d="M318 150Q370 161 301 178T278 200H350Q313 192 352 176T325 150"/>
+<path stroke="#493788" stroke-width="2" fill="none" d="M211 63q7 -2 12 6q4 -9 12 -8 M241 44q6 0 9 5q3 -6 9 -6 M265 65q6 0 8 4q3 -5 8 -4"/>
+</svg>
