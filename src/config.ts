@@ -1,2 +1,2 @@
-export const url = 'https://wljihcgkftnfbancjimn.supabase.co';
-export const key = 'sb_publishable_FWFoMWRw_bUtTTEVAoUnWw_PgtBszuk';
+// Account-free mode. Leave both values empty to keep entries in this browser.
+export const url = '', key = '';
