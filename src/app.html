@@ -7,8 +7,9 @@
 </div></header>
 <main class="wrap">
 @if(error()&&!mode()){<p role="alert">{{error()}}</p>}
+@if(syncError()){<article class="card"><p>Unable to sync. Check your connection or pair again.</p><button class="outline" (click)="refresh()">Retry</button><button class="outline" (click)="disconnect()">Disconnect</button></article>}
 @if(!ready()){
-<form class="card login" (submit)="$event.preventDefault();login(email.value,password.value)"><h1>Sign in</h1><label>Email<input #email type="email" required></label><label>Password<input #password type="password" required></label><button class="primary" [disabled]="busy()">Sign in</button></form>
+@if(!syncError()){<p>Loading shared ledger…</p>}
 }@else{
 <div class="toolbar flex items-center justify-between flex-wrap gap-3"><h1>{{tabs[tab]}}</h1>
 @if(tab!==3){<div class="flex items-center gap-3"><div class="date flex items-center"><button aria-label="Previous month" (click)="shift(-1)"><i class="pi pi-angle-left"></i></button>
@@ -28,16 +29,18 @@
 </section>
 <article class="card flex flex-wrap items-center justify-between gap-3"><h2 class="credit">Credits · {{money(credits())}}</h2><div class="flex flex-wrap gap-3">@for(p of people;track p){<span>{{p}} {{money(received(p))}}</span>}</div><h2>Monthly net · {{money(credits()-total())}}</h2></article>}
 @if(tab===2){
+<article class="card"><h2>Payment modes</h2><table class="w-full text-right"><thead><tr><th class="text-left">Mode</th><th>Debits</th><th>Credits</th></tr></thead>
+<tbody>@for(m of byMode();track m.name){<tr><td class="text-left py-2">{{m.name}}</td><td>{{money(m.debit)}}</td><td class="credit">{{money(m.credit)}}</td></tr>}</tbody></table></article>
 <article class="card flex items-center gap-4 flex-wrap"><h2>{{month().slice(0,4)}} net · {{money(year())}}</h2><button class="outline ml-auto" (click)="exportFile(true)">Export CSV</button><button class="primary" (click)="exportFile(false)">Export Excel</button></article>}
 @if(tab!==3){
 <section [class.bottom]="tab!==1">
 @if(tab!==2){
 <article class="card"><div class="flex items-center justify-between"><h2>{{tab===0?'Recent entries':'Net · '+money(net(filtered()))}}</h2>
 @if(!tab){<button class="link" (click)="tab=1">View all <i class="pi pi-arrow-right"></i></button>}</div>
-@if(tab===1){<div class="filters"><input placeholder="Search entries" aria-label="Search entries" [(ngModel)]="search"><select aria-label="Type" [(ngModel)]="kind"><option value="">All types</option><option>Debit</option><option>Credit</option></select><select aria-label="Person" [(ngModel)]="who"><option value="">Everyone</option>@for(p of people;track p){<option>{{p}}</option>}</select><select aria-label="Category" [(ngModel)]="cat"><option value="">All categories</option>@for(c of categories();track c){<option [value]="c">{{c}}</option>}</select></div>}
+@if(tab===1){<div class="filters"><input placeholder="Search entries" aria-label="Search entries" [(ngModel)]="search"><select aria-label="Payment mode" [(ngModel)]="payment"><option value="">All modes</option>@for(m of methods;track m){<option [value]="m">{{m}}</option>}</select><select aria-label="Type"  [(ngModel)]="kind"><option value="">All types</option><option>Debit</option><option>Credit</option></select><select aria-label="Person" [(ngModel)]="who"><option value="">Everyone</option>@for(p of people;track p){<option>{{p}}</option>}</select><select aria-label="Category" [(ngModel)]="cat"><option value="">All categories</option>@for(c of categories();track c){<option [value]="c">{{c}}</option>}</select></div>}
 @for(x of tab?filtered():rows().slice(0,6);track x.id){
 <button class="expense" (click)="open('Edit entry',x)"><b class="avatar"><i class="pi pi-{{['shopping-cart','shop','car','bolt','shopping-bag','home','heart'][categories().indexOf(x.category)]||'tag'}}"></i></b>
-<div>{{x.description}}<small>{{x.date|date:'d MMM'}} · {{x.category}} · {{x.payer}} · {{x.kind||'Debit'}}</small></div><strong class="ml-auto" [class.credit]="x.kind==='Credit'">{{x.kind==='Credit'?'+':'−'}}{{money(x.amount)}}</strong><i class="pi pi-angle-right"></i></button>
+<div>{{x.description}}<small>{{x.date|date:'d MMM'}} · {{x.category}} · {{x.payer}} · {{x.payment||'Unspecified'}} · {{x.kind||'Debit'}}</small></div><strong class="ml-auto" [class.credit]="x.kind==='Credit'">{{x.kind==='Credit'?'+':'−'}}{{money(x.amount)}}</strong><i class="pi pi-angle-right"></i></button>
 }@empty{<div class="empty"><i class="pi pi-receipt"></i><h2>{{rows().length?'No matches':'No entries yet'}}</h2>@if(!rows().length){<p>Add your first entry for {{month()+'-01'|date:'MMMM'}}.</p><button class="link" (click)="open()">+ Add entry</button>}</div>}
 </article>}
 @if(tab!==1){
@@ -48,9 +51,16 @@
 </section>
 }@else{
 <article class="card"><h2>Household</h2>
-@if(!cloud){<p>Local mode stores entries only in this browser. Choose the default person.</p>@for(p of people;track p){<button class="outline" [class.active]="user()===p" (click)="profile(p)">{{p}}</button>}}
-@else{<button class="outline" (click)="logout()">Sign out {{user()}}</button>}
+<p>Choose the default person on this device.</p>@for(p of people;track p){<button class="outline" [class.active]="user()===p" (click)="profile(p)">{{p}}</button>}
 <button class="outline" (click)="theme()">Use {{dark()?'light':'dark'}} theme</button></article>
+<article class="card"><h2>Shared ledger</h2>
+@if(!cloud){
+<p>Use the same private code on both phones. Local entries stay separate. Anyone with the code can view and change the shared ledger.</p>
+<label>Private pairing code<input #secret type="password" autocomplete="off" placeholder="Paste code"></label>
+<button class="primary mt-3" [disabled]="busy()" (click)="pair(secret.value)">Pair this device</button>
+}@else{
+<p>Connected. Entries refresh every 20 seconds while RN is open.</p><button class="outline" (click)="refresh()">Refresh now</button><button class="outline" (click)="disconnect()">Disconnect this device</button>
+}</article>
 <article class="card"><h2>Categories</h2><p>{{categories().join(' · ')}}</p><button class="link" (click)="open('New category')">+ Add category</button></article>}
 <footer>{{cloud?'Shared household':'Local only · Saved in this browser'}} · Today’s net {{money(today())}}</footer>
 }
@@ -67,6 +77,7 @@
 <label>Amount (₹)<input type="number" min=".01" step=".01" max="999999999" placeholder="0.00" inputmode="decimal" formControlName="amount" required></label>
 <label>Description<input placeholder="What was this for?" maxlength="140" formControlName="description" required></label>
 <label>Category<select formControlName="category">@for(c of categories();track c){<option [value]="c">{{c}}</option>}</select></label>
+<label>Payment mode<select formControlName="payment">@for(m of methods;track m){<option [value]="m">{{m}}</option>}</select></label>
 <label>Date<input type="date" formControlName="date" required></label>
 <label>{{form.value.kind==='Credit'?'Received by':'Paid by'}}</label><div class="flex gap-2">@for(p of people;track p){<button class="outline flex-1" type="button" [class.active]="form.value.payer===p" (click)="form.controls.payer.setValue(p)">{{p}}</button>}</div>
 <button class="primary w-full" [disabled]="busy()">Save entry</button>
