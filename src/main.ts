@@ -44,8 +44,9 @@ class App{
  recentSection=computed(()=>groupByDay(this.rows().slice(0,6),false,false));
  sections=computed(()=>groupByDay(this.filtered(),this.grouped(),this.sort()==='Oldest first'));
  sort=signal('Newest first');
- filterCount=computed(()=>[this.payment(),this.kind(),this.who(),this.cat()].filter(Boolean).length);
+ filterCount=computed(()=>[this.search().trim(),this.payment(),this.kind(),this.who(),this.cat()].filter(Boolean).length);
  resetFilters(){
+  this.search.set('');
   this.payment.set('');this.kind.set('');this.who.set('');this.cat.set('');
   this.sort.set('Newest first');
  }
@@ -78,7 +79,7 @@ class App{
   const rows=this.rows().filter(x=>(x.payment||'Unspecified')===name);
   return {name,debit:sum(rows.filter(x=>x.kind!=='Credit')),credit:sum(rows.filter(x=>x.kind==='Credit'))}
  }));
- matching=computed(()=>this.rows().filter(x=>(!this.payment()||(x.payment||'Unspecified')===this.payment())&&(!this.kind()||(x.kind||'Debit')===this.kind())&&(!this.who()||x.payer===this.who())&&(!this.cat()||x.category===this.cat())&&x.description.toLowerCase().includes(this.search().toLowerCase())));
+ matching=computed(()=>this.rows().filter(x=>(!this.payment()||(x.payment||'Unspecified')===this.payment())&&(!this.kind()||(x.kind||'Debit')===this.kind())&&(!this.who()||x.payer===this.who())&&(!this.cat()||x.category===this.cat())&&x.description.toLowerCase().includes(this.search().trim().toLowerCase())));
  filtered=computed(()=>{
   const order=this.sort(),list=[...this.matching()];
   switch(order){
@@ -189,7 +190,7 @@ class App{
   this.error.set('');this.edit=x?.id||'';this.amount=this.budget()/100;this.name='';
   this.form.reset({payment:x?(x.payment||'Unspecified'):'Unspecified',kind:x?.kind||'Debit',amount:x?x.amount/100:undefined,description:x?.description||'',category:x?.category||'Groceries',payer:x?.payer||this.user(),date:x?.date||(day().startsWith(this.month())?day():this.month()+'-01')});
   
-  this.mode.set(mode);setTimeout(()=>document.querySelector<HTMLInputElement>('dialog input')?.focus())
+  this.mode.set(mode);setTimeout(()=>document.querySelector<HTMLInputElement>('dialog[open] input')?.focus())
  }
  save(more=false){this.run(async()=>{
   if(this.mode()==='Monthly budget')await this.write('budget:'+this.month(),{amount:Math.round(this.amount*100)});

@@ -43,28 +43,28 @@
 @if(tab!==2){
 <article class="card"><div class="flex flex-wrap gap-2 items-center justify-between"><h2>@if(tab===0){Recent entries}@else{Net · @let filteredNet = net(filtered()); <span [class.debit]="filteredNet < 0" [class.credit]="filteredNet > 0"><span class="sr-only">{{filteredNet < 0 ? 'Debit ' : filteredNet > 0 ? 'Credit ' : ''}}</span>{{money(filteredNet)}}</span>}</h2>
 @if(!tab){<button class="link" (click)="tab=1">View all <i class="pi pi-arrow-right"></i></button>}@else{
+<div class="transaction-tools">
 <div class="layouts" role="group" aria-label="Transaction layout">
 <button [attr.aria-pressed]="grouped()" (click)="setGrouped(true)"><i class="pi pi-calendar"></i>Day-wise</button>
 <button [attr.aria-pressed]="!grouped()" (click)="setGrouped(false)"><i class="pi pi-list"></i>Flat</button>
-</div>}</div>
-@if(tab===1){
-<div class="quickbar">
-<label class="find"><i class="pi pi-search"></i><input type="search" placeholder="Search entries" aria-label="Search entries" [(ngModel)]="search"></label>
+</div>
 <button class="refine" aria-haspopup="dialog" [class.active]="filterCount() || sort()!==sorts[0]" (click)="panel.showModal()">
 <i class="pi pi-sliders-h"></i>Filter &amp; sort
 @if(filterCount()){<b>{{filterCount()}}</b>}
 @if(sort()!==sorts[0]){<i class="pi pi-sort-alt" [title]="sort()"></i>}
 </button>
 </div>
+}</div>
 <dialog #panel class="refine-panel" aria-labelledby="refine-heading">
 <div class="flex items-center justify-between"><h2 id="refine-heading">Filter &amp; sort</h2><button aria-label="Close filters" (click)="panel.close()"><i class="pi pi-times"></i></button></div>
+<label class="find"><i class="pi pi-search"></i><input type="search" placeholder="Search entries" aria-label="Search entries" [(ngModel)]="search"></label>
 <label>Sort by<select aria-label="Sort transactions" [(ngModel)]="sort">@for(o of sorts;track o){<option [value]="o">{{o}}</option>}</select></label>
 <div class="selector">Person<div class="segments">@for(person of ['','Raj','Nirali'];track person){<button [attr.aria-pressed]="who()===person" (click)="who.set(person)">{{person||'Everyone'}}</button>}</div></div>
 <div class="selector">Type<div class="segments">@for(type of ['', 'Debit','Credit'];track type){<button [attr.aria-pressed]="kind()===type" (click)="kind.set(type)">{{type||'All'}}</button>}</div></div>
 <div class="selector">Category<button class="choice" aria-label="Filter category" (click)="choose('Category',true)">{{cat()||'All categories'}}<i class="pi pi-chevron-down"></i></button></div>
 <div class="selector">Payment mode<button class="choice" aria-label="Filter payment mode" (click)="choose('Payment mode',true)">{{payment()||'All modes'}}<i class="pi pi-chevron-down"></i></button></div>
 <div class="flex justify-between items-center gap-4"><button class="link" (click)="resetFilters()">Reset</button><button class="primary" (click)="panel.close()">Show {{filtered().length}} {{filtered().length===1?'entry':'entries'}}</button></div>
-</dialog>}
+</dialog>
 @let list = tab ? sections() : recentSection();
 @for(day of list;track day.date){
 @if(day.date){

@@ -136,3 +136,19 @@ input,select{font-size:16px}.card table{font-size:13px}
 .expense>.pi-angle-right{display:none}
 .entry-title{gap:5px}.payer-badge{font-size:11px;padding:3px 7px}
 }
+.transaction-tools{display:flex;align-items:center;gap:10px;max-width:100%;white-space:nowrap}
+.refine-panel .find input{margin:0;font-weight:400}
+@media(max-width:600px){
+.transaction-tools{width:100%;gap:6px;justify-content:space-between}
+.transaction-tools .layouts{width:auto;flex:1}
+.transaction-tools .layouts button{font-size:13px;padding:9px 6px;gap:4px}
+.transaction-tools .layouts i{font-size:12px}
+}
+@media(max-width:410px){
+.transaction-tools .layouts i,.transaction-tools .refine .pi-sliders-h{display:none}
+.transaction-tools .refine{padding:0 5px;gap:4px}
+}
+@media(max-width:350px){
+.transaction-tools .layouts button,.transaction-tools .refine{font-size:12px;padding-inline:3px}
+.transaction-tools .layouts{padding:2px}
+}
