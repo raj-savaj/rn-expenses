@@ -1,1 +1,2 @@
-export const url = '', key = ''; // Supabase project URL and publishable key
+export const url = 'https://wljihcgkftnfbancjimn.supabase.co';
+export const key = 'sb_publishable_FWFoMWRw_bUtTTEVAoUnWw_PgtBszuk';
