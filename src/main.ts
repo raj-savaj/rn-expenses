@@ -1,3 +1,4 @@
+import {groupByDay} from './days';
 import {Component, ChangeDetectionStrategy, signal, computed, isDevMode} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {provideServiceWorker} from '@angular/service-worker';
@@ -35,6 +36,13 @@ class App{
  modeRecords=computed(()=>Object.values(this.data()).filter(x=>x.id.startsWith('method:')&&x.payment).sort((a,b)=>a.id.localeCompare(b.id)));
  methods=computed(()=>[...new Set([...this.modeRecords().map(x=>x.payment!),'Unspecified'])]);
  allMethods=computed(()=>[...new Set([...this.methods(),...this.entries().map(x=>x.payment||'Unspecified')])]);
+ grouped=signal(localStorage.getItem('rn-layout')!=='flat');
+ setGrouped(value:boolean){
+  this.grouped.set(value);
+  localStorage.setItem('rn-layout',value?'day':'flat');
+ }
+ recentSection=computed(()=>groupByDay(this.rows().slice(0,6),false,false));
+ sections=computed(()=>groupByDay(this.filtered(),this.grouped(),this.sort()==='Oldest first'));
  sort=signal('Newest first');
  sorts=['Newest first','Oldest first','Highest amount','Lowest amount','Category','Payment mode','Person','Description'];
  picker=signal('');query=signal('');pickingFilter=false;current='';

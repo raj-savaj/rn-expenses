@@ -41,14 +41,25 @@
 @if(tab!==3){
 <section [class.bottom]="tab!==1">
 @if(tab!==2){
-<article class="card"><div class="flex items-center justify-between"><h2>{{tab===0?'Recent entries':'Net · '+money(net(filtered()))}}</h2>
-@if(!tab){<button class="link" (click)="tab=1">View all <i class="pi pi-arrow-right"></i></button>}</div>
+<article class="card"><div class="flex flex-wrap gap-2 items-center justify-between"><h2>{{tab===0?'Recent entries':'Net · '+money(net(filtered()))}}</h2>
+@if(!tab){<button class="link" (click)="tab=1">View all <i class="pi pi-arrow-right"></i></button>}@else{
+<div class="layouts" role="group" aria-label="Transaction layout">
+<button [attr.aria-pressed]="grouped()" (click)="setGrouped(true)"><i class="pi pi-calendar"></i>Day-wise</button>
+<button [attr.aria-pressed]="!grouped()" (click)="setGrouped(false)"><i class="pi pi-list"></i>Flat</button>
+</div>}</div>
 @if(tab===1){<div class="filters"><input placeholder="Search entries" aria-label="Search entries" [(ngModel)]="search"><button class="choice" aria-label="Filter payment mode" (click)="choose('Payment mode',true)">{{payment()||'All modes'}}<i class="pi pi-chevron-down"></i></button><select aria-label="Type"  [(ngModel)]="kind"><option value="">All types</option><option>Debit</option><option>Credit</option></select><select aria-label="Person" [(ngModel)]="who"><option value="">Everyone</option>@for(p of people;track p){<option>{{p}}</option>}</select><button class="choice" aria-label="Filter category" (click)="choose('Category',true)">{{cat()||'All categories'}}<i class="pi pi-chevron-down"></i></button>
 <label class="sorting"><i class="pi pi-sort-alt"></i><select aria-label="Sort transactions" [(ngModel)]="sort">@for(o of sorts;track o){<option [value]="o">{{o}}</option>}</select></label></div>}
-@for(x of tab?filtered():rows().slice(0,6);track x.id){
+@let list = tab ? sections() : recentSection();
+@for(day of list;track day.date){
+@if(day.date){
+<div class="day-head">
+<div><b>{{day.date | date:'EEE, d MMM'}}</b><span>{{day.items.length}} {{day.items.length===1?'entry':'entries'}}</span></div>
+<div class="totals"><span class="debit">Debit {{money(day.debit)}}</span><span class="credit">Credit {{money(day.credit)}}</span><b>Net {{money(day.credit-day.debit)}}</b></div>
+</div>}
+@for(x of day.items;track x.id){
 <button class="expense" [class.incoming]="x.kind==='Credit'" (click)="open('Edit entry',x)"><b class="avatar"><i class="pi pi-{{['shopping-cart','shop','car','bolt','shopping-bag','home','heart'][categories().indexOf(x.category)]||'tag'}}"></i></b>
-<div>{{x.description}}<small>{{x.date|date:'d MMM'}} · {{x.category}} · {{x.payer}} · {{x.payment||'Unspecified'}} · {{x.kind||'Debit'}}</small></div><strong class="ml-auto" [class.credit]="x.kind==='Credit'" [class.debit]="x.kind!=='Credit'">{{money(x.amount)}}</strong><i class="pi pi-angle-right"></i></button>
-}@empty{<div class="empty"><i class="pi pi-receipt"></i><h2>{{rows().length?'No matches':'No entries yet'}}</h2>@if(!rows().length){<p>Add your first entry for {{month()+'-01'|date:'MMMM'}}.</p><button class="link" (click)="open()">+ Add entry</button>}</div>}
+<div>{{x.description}}<small>@if(!day.date){ {{x.date|date:'d MMM'}} · }{{x.category}} · {{x.payer}} · {{x.payment||'Unspecified'}} · {{x.kind||'Debit'}}</small></div><strong class="ml-auto" [class.credit]="x.kind==='Credit'" [class.debit]="x.kind!=='Credit'">{{money(x.amount)}}</strong><i class="pi pi-angle-right"></i></button>
+}}@empty{<div class="empty"><i class="pi pi-receipt"></i><h2>{{rows().length?'No matches':'No entries yet'}}</h2>@if(!rows().length){<p>Add your first entry for {{month()+'-01'|date:'MMMM'}}.</p><button class="link" (click)="open()">+ Add entry</button>}</div>}
 </article>}
 @if(tab!==1){
 <article class="card"><h2>Spending by category</h2><div class="ring" [style.background]="ring()"><div><small>Total</small><strong>{{money(total())}}</strong></div></div>
