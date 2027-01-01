@@ -84,3 +84,4 @@ dialog{align-self:end;width:100%;margin:0;border-radius:20px 20px 0 0;padding:18
 dialog form{gap:10px}.expense{gap:8px}.expense .avatar{width:34px;height:34px}.expense small{font-size:12px}
 input,select{font-size:16px}.card table{font-size:13px}
 }
+@media(min-width:761px) and (max-width:940px){.summary .hero{grid-column:auto;background-size:100% auto}}
